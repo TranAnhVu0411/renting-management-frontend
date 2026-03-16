@@ -1,13 +1,19 @@
+import { Suspense } from "react";
 import { useRoutes } from "react-router-dom";
 
 import { routes } from "./routes.jsx";
+import PageLoading from "./components/PageLoading.jsx";
 
 function AppRoutes() {
     return useRoutes(routes);
 }
 
 function App() {
-    return <AppRoutes />;
+    return (
+        <Suspense fallback={<PageLoading />}>
+            <AppRoutes />
+        </Suspense>
+    );
 }
 
 export default App;
