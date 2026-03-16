@@ -4,6 +4,7 @@ import AuthLayout from "./layouts/AuthLayout";
 
 // lazy load pages for code splitting
 const LoginPage = lazy(() => import("./pages/LoginPage"));
+const SignupPage = lazy(() => import("./pages/SignupPage"));
 
 export const routes = [
     {
@@ -11,7 +12,10 @@ export const routes = [
         children: [
             {
                 element: <AuthLayout />,
-                children: [{ path: "login", element: <LoginPage /> }],
+                children: [
+                    { path: "login", element: <LoginPage /> },
+                    { path: "signup", element: <SignupPage /> },
+                ],
             },
         ],
     },

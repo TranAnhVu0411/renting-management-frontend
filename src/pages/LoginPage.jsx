@@ -1,5 +1,6 @@
 import { Flex, Typography } from "antd";
 
+import { ROUTES } from "../constant";
 import LoginForm from "../components/forms/LoginForm";
 
 const { Text, Title, Link } = Typography;
@@ -9,9 +10,12 @@ const LoginPage = () => {
         <>
             <Title level={3}>Login</Title>
             <LoginForm />
-            <Flex gap="5px">
-                <Text>Forgot</Text>
-                <Link>Username / Password ?</Link>
+            <Flex gap="5px" vertical align="center">
+                <Link>Forgot Username / Password ?</Link>
+                <Text>
+                    Don't have account.{" "}
+                    <Link href={ROUTES.SIGNUP}>Sign up here</Link>
+                </Text>
             </Flex>
         </>
     );
