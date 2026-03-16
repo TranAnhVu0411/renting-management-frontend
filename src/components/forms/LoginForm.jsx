@@ -2,7 +2,7 @@ import { Form, Input } from "antd";
 
 import BaseForm from "./BaseForm";
 
-const UsernamePasswordForm = ({ onSubmit, disabled }) => {
+const LoginForm = ({ onSubmit, disabled }) => {
     return (
         <BaseForm onSubmit={onSubmit} disabled={disabled}>
             <Form.Item
@@ -27,4 +27,4 @@ const UsernamePasswordForm = ({ onSubmit, disabled }) => {
     );
 };
 
-export default UsernamePasswordForm;
+export default LoginForm;
