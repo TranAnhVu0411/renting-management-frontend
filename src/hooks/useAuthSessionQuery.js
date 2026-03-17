@@ -2,21 +2,26 @@ import { useQuery } from "@tanstack/react-query";
 
 import authService from "../services/authService";
 
-const getSession = async() => {
-    const response = await authService.getAuthSession();
-    const responseData = await response.json();
-    const okCodes = [200, 401, 410];
-    if (okCodes.indexOf(response.status) === -1) {
-        throw new Error(JSON.stringify(responseData));
+const getSession = async () => {
+    try{
+        const response = await authService.getAuthSession();
+        let responseData = response.data;
+        return { isAuthenticated: responseData.meta.is_authenticated };
+    } catch (error) {
+        const okCodes = [401, 410];
+        if (okCodes.indexOf(error.response?.status) !== -1) {
+            let responseData = error.response.data
+            return { isAuthenticated: responseData.meta.is_authenticated };
+        }
+        throw error;
     }
-    return { isAuthenticated: responseData.meta.is_authenticated };
-}
+};
 
 const useAuthSessionQuery = () => {
     return useQuery({
         queryKey: ["authSession"],
         queryFn: getSession,
     });
-}
+};
 
-export default useAuthSessionQuery
+export default useAuthSessionQuery;

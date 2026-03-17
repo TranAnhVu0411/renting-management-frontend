@@ -3,11 +3,13 @@ import request from "./request";
 const API_URL = "/_allauth/browser/v1/auth";
 
 const getAuthSession = () => {
-    return request.get(`${API_URL}/session`)
-}
+    return request.get(`${API_URL}/session`, {
+        credentials: "include",
+    });
+};
 
 const authService = {
-    getAuthSession
+    getAuthSession,
 };
 
 export default authService;
