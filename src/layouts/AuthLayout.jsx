@@ -2,6 +2,7 @@ import { Outlet } from "react-router-dom";
 import { Flex, Divider, Grid } from "antd";
 
 import backgroundImageUrl from "../assets/background-image.png";
+import { Logo } from "../components/CustomIcon";
 
 const { useBreakpoint } = Grid;
 
@@ -65,7 +66,14 @@ const AuthLayout = () => {
                         WebkitBackdropFilter: "blur(16px) saturate(180%)", // Safari support
                     }}
                 >
-                    <Divider style={{ width: "100%", margin: "0px" }} />
+                    <Logo size={50} />
+                    <Divider
+                        style={{
+                            width: "100%",
+                            margin: "10px",
+                            borderColor: "gray",
+                        }}
+                    />
                     <Outlet />
                 </Flex>
             </Flex>

@@ -8,7 +8,9 @@ const { Text, Title, Link } = Typography;
 const LoginPage = () => {
     return (
         <>
-            <Title level={3}>Login</Title>
+            <Title level={3} style={{ margin: "0px" }}>
+                Login
+            </Title>
             <LoginForm />
             <Flex gap="5px" vertical align="center">
                 <Link>Forgot Username / Password ?</Link>
