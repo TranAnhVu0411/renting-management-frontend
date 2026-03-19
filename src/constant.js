@@ -27,6 +27,5 @@ export const PASSWORD_PATTERN_TOOLTIP =
 export const ROUTES = {
     LOGIN: "/auth/login",
     SIGNUP: "/auth/signup",
-    PUBLIC_DASHBOARD: "/public",
-    PRIVATE_DASHBOARD: "/private",
+    DASHBOARD: "/dashboard"
 };

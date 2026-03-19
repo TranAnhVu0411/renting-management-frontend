@@ -3,12 +3,14 @@ import { lazy } from "react";
 import AuthLayout from "./layouts/AuthLayout";
 import Initializer from "./middlewares/Initializer";
 import PublicOnlyRoute from "./middlewares/PublicOnlyRoute";
+import PrivateRoute from "./middlewares/PrivateRoute";
 import MainLayout from "./layouts/MainLayout";
 
 // lazy load pages for code splitting
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const SignupPage = lazy(() => import("./pages/SignupPage"));
 const TestPage = lazy(() => import("./pages/TestPage"));
+const PrivateTestPage = lazy(() => import("./pages/PrivateTestPage"));
 
 export const routes = [
     {
@@ -25,10 +27,18 @@ export const routes = [
                             { path: "signup", element: <SignupPage /> },
                         ],
                     },
+                ],
+            },
+            {
+                element: <MainLayout />,
+                path: "/",
+                children: [
+                    { path: "dashboard", element: <TestPage /> },
                     {
-                        path: "/public",
-                        element: <MainLayout />,
-                        children: [{ path: "", element: <TestPage /> }],
+                        element: <PrivateRoute />,
+                        children: [
+                            { path: "private", element: <PrivateTestPage /> },
+                        ],
                     },
                 ],
             },

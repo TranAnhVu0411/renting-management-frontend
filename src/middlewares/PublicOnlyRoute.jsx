@@ -7,7 +7,7 @@ const PublicOnlyRoute = () => {
     const { data } = useAuthSessionQuery();
 
     if (data?.isAuthenticated) {
-        return <Navigate to={ROUTES.PRIVATE_DASHBOARD} />;
+        return <Navigate to={ROUTES.DASHBOARD} />;
     }
 
     return <Outlet />;

@@ -1,4 +1,7 @@
+import { Navigate, Outlet } from "react-router-dom";
+
 import { ROUTES } from "../constant";
+import useAuthSessionQuery from "../hooks/useAuthSessionQuery";
 
 const PrivateRoute = () => {
     const { data } = useAuthSessionQuery();
@@ -7,7 +10,7 @@ const PrivateRoute = () => {
         return <Outlet />;
     }
 
-    return <Navigate to={ROUTES.PUBLIC_DASHBOARD} />;
+    return <Navigate to={ROUTES.DASHBOARD} />;
 };
 
 export default PrivateRoute;
