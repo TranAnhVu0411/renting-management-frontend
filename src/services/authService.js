@@ -23,10 +23,26 @@ const logout = () => {
     });
 };
 
+const signup = (body) => {
+    return request.post(`${API_URL}/signup`, body, {
+        headers: { "X-CSRFTOKEN": getCSRFToken() || "" },
+        withCredentials: true,
+    })
+}
+
+const verifyEmail = (body) => {
+    return request.post(`${API_URL}/email/verify`, body, {
+        headers: { "X-CSRFTOKEN": getCSRFToken() || "" },
+        withCredentials: true,
+    })
+}
+
 const authService = {
     getAuthSession,
     login,
-    logout
+    logout,
+    signup,
+    verifyEmail,
 };
 
 export default authService;

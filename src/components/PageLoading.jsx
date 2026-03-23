@@ -2,11 +2,11 @@ import { Spin, Flex, Typography } from "antd";
 
 const { Text } = Typography;
 
-const PageLoading = () => (
+const PageLoading = ({ text }) => (
     <Flex vertical align="center" justify="center" style={{ height: "100vh" }}>
         <Spin size="large" />
         <Text style={{ marginTop: 16 }} type="secondary" strong>
-            Loading Page...
+            {text || "Loading Page..."}
         </Text>
     </Flex>
 );
