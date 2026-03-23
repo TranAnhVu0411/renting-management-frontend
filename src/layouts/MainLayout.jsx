@@ -16,8 +16,7 @@ const MainLayout = () => {
         try {
             await authService.logout();
         } catch (error) {
-            const okCodes = [401];
-            if (okCodes.indexOf(error.response?.status) !== -1) {
+            if (error.response?.status === 401) {
                 return;
             }
             throw error;

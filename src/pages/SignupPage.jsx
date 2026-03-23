@@ -14,14 +14,7 @@ const SignupPage = () => {
             await authService.signup(body);
         } catch (error) {
             if (error.response?.status === 401) {
-                const responseData = error.response.data;
-                const flows = responseData?.data?.flows || [];
-                const pendingVerification = flows.find(
-                    (f) => f.id === "verify_email" && f.is_pending,
-                );
-                if (pendingVerification) {
-                    return;
-                }
+                return;
             }
             throw error;
         }

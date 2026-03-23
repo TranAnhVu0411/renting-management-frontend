@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import axios from "axios";
 import { Button, Checkbox, Flex, Typography, Result, Statistic } from "antd";
 
 import authService from "../services/authService";
@@ -21,10 +20,7 @@ const VerifyEmailPage = () => {
             await authService.verifyEmail(body);
         } catch (error) {
             if (error.response?.status === 401) {
-                const responseData = error.response.data;
-                if (responseData?.data.flows) {
-                    return;
-                }
+                return;
             }
             throw error;
         }
@@ -90,33 +86,29 @@ const VerifyEmailPage = () => {
         let title =
             "Something is wrong, please contact to administrator for more detail";
         let extra = <Button type="primary">Report to Administrator</Button>;
-        if (axios.isAxiosError(error)) {
-            if (error.response?.status === 400) {
-                status = "warning";
-                title =
-                    "The redirect url is invalid or expire, please check your email or resend verification email";
-                extra = (
-                    <Flex vertical align="center">
-                        <Checkbox
-                            onChange={handleConfirmResendVerificationEmail}
+        if (error.response?.status === 400) {
+            status = "warning";
+            title =
+                "The redirect url is invalid or expire, please check your email or resend verification email";
+            extra = (
+                <Flex vertical align="center">
+                    <Checkbox onChange={handleConfirmResendVerificationEmail}>
+                        I have check the email
+                    </Checkbox>
+                    <Flex gap={20}>
+                        <Button type="primary" disabled={!confirmResend}>
+                            Resend verification email
+                        </Button>
+                        <Button
+                            onClick={() =>
+                                navigate(ROUTES.LOGIN, { replace: true })
+                            }
                         >
-                            I have check the email
-                        </Checkbox>
-                        <Flex gap={20}>
-                            <Button type="primary" disabled={!confirmResend}>
-                                Resend verification email
-                            </Button>
-                            <Button
-                                onClick={() =>
-                                    navigate(ROUTES.LOGIN, { replace: true })
-                                }
-                            >
-                                Go back to Login
-                            </Button>
-                        </Flex>
+                            Go back to Login
+                        </Button>
                     </Flex>
-                );
-            }
+                </Flex>
+            );
         }
 
         return (
