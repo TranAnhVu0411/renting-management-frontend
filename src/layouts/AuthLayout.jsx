@@ -6,7 +6,7 @@ import { Logo } from "../components/CustomIcon";
 
 const { useBreakpoint } = Grid;
 
-const AuthLayout = () => {
+const AuthLayout = ({ children }) => {
     const screens = useBreakpoint();
     const isMobile = !screens.md;
 
@@ -74,7 +74,7 @@ const AuthLayout = () => {
                             borderColor: "gray",
                         }}
                     />
-                    <Outlet />
+                    {children ?? <Outlet />}
                 </Flex>
             </Flex>
         </div>
