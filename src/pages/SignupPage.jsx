@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Flex, Typography } from "antd";
+import { Flex, Form, Typography } from "antd";
 import { toast } from "react-toastify";
 
 import { ROUTES } from "../constant";
@@ -9,6 +10,8 @@ import SignupForm from "../components/forms/SignupForm";
 const { Text, Title, Link } = Typography;
 
 const SignupPage = () => {
+    const [formAlertErrors, setFormAlertErrors] = useState([]);
+    const [form] = Form.useForm();
     const signupMutationFn = async (body) => {
         try {
             await authService.signup(body);
@@ -25,9 +28,45 @@ const SignupPage = () => {
         onSuccess: () => {
             toast.info("A verification email is sent");
         },
+        onError: (error) => {
+            if (error.response?.status == 400) {
+                const responseData = error.response.data;
+                const validationErrors = responseData.errors;
+                // Extract form field errors (will display under form input)
+                const formFields = Object.keys(form.getFieldsValue());
+                const fieldErrors = validationErrors.filter(
+                    (e) => e.param && formFields.includes(e.param),
+                );
+                // Group errors by param
+                const groupedFieldErrors = Object.values(
+                    fieldErrors.reduce((acc, item) => {
+                        const key = item.param;
+                        if (!acc[key]) {
+                            acc[key] = { name: key, errors: [] };
+                        }
+                        acc[key].errors.push(item.message);
+                        return acc;
+                    }, {}),
+                );
+                form.setFields(groupedFieldErrors);
+                // Extract cross field errors (will display in alert)
+                const alertErrors = validationErrors.filter(
+                    (e) => !e.param || !formFields.includes(e.param),
+                );
+                setFormAlertErrors(alertErrors);
+            } else if (error.response?.status == 409) {
+                // User is already logged in => navigate to dashboard
+                navigate(ROUTES.DASHBOARD, { replace: true });
+            } else {
+                toast.error(
+                    "Something went wrong. Please try again in a few moments.",
+                );
+            }
+        },
     });
 
     const onSubmitSignup = (value) => {
+        setFormAlertErrors([]);
         signupMutation.mutate(value);
     };
 
@@ -35,6 +74,8 @@ const SignupPage = () => {
         <>
             <Title level={3}>Sign Up</Title>
             <SignupForm
+                form={form}
+                alertErrors={formAlertErrors}
                 onSubmit={onSubmitSignup}
                 disabled={signupMutation.isPending}
             />

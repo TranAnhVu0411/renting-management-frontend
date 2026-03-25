@@ -4,9 +4,14 @@ import { InfoCircleOutlined } from "@ant-design/icons";
 import { PASSWORD_PATTERN, PASSWORD_PATTERN_TOOLTIP } from "../../constant";
 import BaseForm from "./BaseForm";
 
-const SignupForm = ({ onSubmit, disabled }) => {
+const SignupForm = ({ form, alertErrors, onSubmit, disabled }) => {
     return (
-        <BaseForm onSubmit={onSubmit} disabled={disabled}>
+        <BaseForm
+            form={form}
+            alertErrors={alertErrors}
+            onSubmit={onSubmit}
+            disabled={disabled}
+        >
             <Form.Item
                 label="Email"
                 name="email"

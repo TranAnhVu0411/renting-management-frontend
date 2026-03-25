@@ -29,6 +29,11 @@ const MainLayout = () => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["authSession"] });
         },
+        onError: () => {
+            toast.error(
+                "Something went wrong. Please try again in a few moments.",
+            );
+        },
     });
 
     return (

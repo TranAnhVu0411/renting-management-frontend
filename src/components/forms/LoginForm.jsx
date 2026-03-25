@@ -2,9 +2,14 @@ import { Form, Input } from "antd";
 
 import BaseForm from "./BaseForm";
 
-const LoginForm = ({ onSubmit, disabled }) => {
+const LoginForm = ({ form, alertErrors, onSubmit, disabled }) => {
     return (
-        <BaseForm onSubmit={onSubmit} disabled={disabled}>
+        <BaseForm
+            form={form}
+            alertErrors={alertErrors}
+            onSubmit={onSubmit}
+            disabled={disabled}
+        >
             <Form.Item
                 label="Email"
                 name="email"
