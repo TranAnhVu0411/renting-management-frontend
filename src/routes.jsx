@@ -27,7 +27,7 @@ export const routes = [
                             { path: "login", element: <LoginPage /> },
                             { path: "signup", element: <SignupPage /> },
                             {
-                                path: "verify-email/:key",
+                                path: "verify-email",
                                 element: <VerifyEmailPage />,
                             },
                         ],

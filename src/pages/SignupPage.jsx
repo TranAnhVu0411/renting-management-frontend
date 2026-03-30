@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { Flex, Form, Typography } from "antd";
 import { toast } from "react-toastify";
@@ -12,6 +13,8 @@ const { Text, Title, Link } = Typography;
 const SignupPage = () => {
     const [formAlertErrors, setFormAlertErrors] = useState([]);
     const [form] = Form.useForm();
+    const navigate = useNavigate();
+
     const signupMutationFn = async (body) => {
         try {
             await authService.signup(body);
@@ -26,7 +29,7 @@ const SignupPage = () => {
     const signupMutation = useMutation({
         mutationFn: signupMutationFn,
         onSuccess: () => {
-            toast.info("A verification email is sent");
+            navigate(ROUTES.VERIFY_EMAIL);
         },
         onError: (error) => {
             if (error.response?.status == 400) {

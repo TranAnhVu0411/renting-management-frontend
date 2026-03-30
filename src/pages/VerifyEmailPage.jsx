@@ -1,23 +1,25 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { Button, Checkbox, Flex, Typography, Result, Statistic } from "antd";
+import { Button, Flex, Form, Typography, Result, Statistic } from "antd";
 
 import authService from "../services/authService";
-import PageLoading from "../components/PageLoading";
+import VerifyEmailForm from "../components/forms/VerifyEmailForm";
 import { ROUTES } from "../constant";
 
 const { Timer } = Statistic;
-const { Text } = Typography;
+const { Title, Text, Link } = Typography;
 
 const VerifyEmailPage = () => {
-    const [confirmResend, setConfirmResend] = useState(false);
+    const [formAlertErrors, setFormAlertErrors] = useState([]);
+    const [form] = Form.useForm();
     const navigate = useNavigate();
-    const { key } = useParams();
 
     const verifyEmailMutationFn = async (body) => {
         try {
-            await authService.verifyEmail(body);
+            const key = body.key;
+            const processedKey = `${key.slice(0, 4)}-${key.slice(4)}`;
+            await authService.verifyEmail({ key: processedKey });
         } catch (error) {
             if (error.response?.status === 401) {
                 return;
@@ -28,11 +30,47 @@ const VerifyEmailPage = () => {
 
     const verifyEmailMutation = useMutation({
         mutationFn: verifyEmailMutationFn,
+        onError: (error) => {
+            if (error.response?.status == 400) {
+                const responseData = error.response.data;
+                const validationErrors = responseData.errors;
+                // Extract form field errors (will display under form input)
+                const formFields = Object.keys(form.getFieldsValue());
+                const fieldErrors = validationErrors.filter(
+                    (e) => e.param && formFields.includes(e.param),
+                );
+                // Group errors by param
+                const groupedFieldErrors = Object.values(
+                    fieldErrors.reduce((acc, item) => {
+                        const key = item.param;
+                        if (!acc[key]) {
+                            acc[key] = { name: key, errors: [] };
+                        }
+                        acc[key].errors.push(item.message);
+                        return acc;
+                    }, {}),
+                );
+                form.setFields(groupedFieldErrors);
+                // Extract cross field errors (will display in alert)
+                const alertErrors = validationErrors.filter(
+                    (e) => !e.param || !formFields.includes(e.param),
+                );
+                setFormAlertErrors(alertErrors);
+            } else if (error.response?.status == 409) {
+                // User is already logged in => navigate to dashboard
+                // navigate(ROUTES.DASHBOARD, { replace: true });
+            } else {
+                toast.error(
+                    "Something went wrong. Please try again in a few moments.",
+                );
+            }
+        },
     });
 
-    useEffect(() => {
-        verifyEmailMutation.mutate({ key: key });
-    }, [key]);
+    const onSubmitVerifyEmail = (value) => {
+        setFormAlertErrors([]);
+        verifyEmailMutation.mutate(value);
+    };
 
     useEffect(() => {
         if (!verifyEmailMutation.isSuccess) return;
@@ -44,13 +82,6 @@ const VerifyEmailPage = () => {
         return () => clearTimeout(timer);
     }, [verifyEmailMutation.isSuccess]);
 
-    const handleConfirmResendVerificationEmail = (e) => {
-        setConfirmResend(e.target.checked);
-    };
-
-    if (verifyEmailMutation.isPending) {
-        return <PageLoading text="Verify email in progress" />;
-    }
     if (verifyEmailMutation.isSuccess) {
         return (
             <Result
@@ -80,47 +111,23 @@ const VerifyEmailPage = () => {
             />
         );
     }
-    if (verifyEmailMutation.isError) {
-        const error = verifyEmailMutation.error;
-        let status = "error";
-        let title =
-            "Something is wrong, please contact to administrator for more detail";
-        let extra = <Button type="primary">Report to Administrator</Button>;
-        if (error.response?.status === 400) {
-            status = "warning";
-            title =
-                "The redirect url is invalid or expire, please check your email or resend verification email";
-            extra = (
-                <Flex vertical align="center">
-                    <Checkbox onChange={handleConfirmResendVerificationEmail}>
-                        I have check the email
-                    </Checkbox>
-                    <Flex gap={20}>
-                        <Button type="primary" disabled={!confirmResend}>
-                            Resend verification email
-                        </Button>
-                        <Button
-                            onClick={() =>
-                                navigate(ROUTES.LOGIN, { replace: true })
-                            }
-                        >
-                            Go back to Login
-                        </Button>
-                    </Flex>
-                </Flex>
-            );
-        }
 
-        return (
-            <Result
-                style={{ padding: "0" }}
-                status={status}
-                title={title}
-                extra={extra}
+    return (
+        <>
+            <Title level={3} style={{ margin: "0px" }}>
+                Verify email
+            </Title>
+            <VerifyEmailForm
+                form={form}
+                alertErrors={formAlertErrors}
+                onSubmit={onSubmitVerifyEmail}
+                disabled={verifyEmailMutation.isPending}
             />
-        );
-    }
-    return <></>;
+            <Flex gap="5px" vertical align="center">
+                <Link href={ROUTES.LOGIN}>Go back to login</Link>
+            </Flex>
+        </>
+    );
 };
 
 export default VerifyEmailPage;
