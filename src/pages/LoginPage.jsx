@@ -50,18 +50,15 @@ const LoginPage = () => {
                 );
                 setFormAlertErrors(alertErrors);
             } else if (error.response?.status == 401) {
-                toast.warning(
-                    <Typography>
-                        <Title level={5} style={{ margin: "0px" }}>
-                            Your email address hasn't been verified yet.
-                        </Title>
-                        <Paragraph style={{ margin: "0px" }}>
-                            Please check your inbox (and spam folder) for a
-                            verification link.{" "}
-                            <Link>Resend Verification Email</Link>
-                        </Paragraph>
-                    </Typography>,
+                // Set the "First Attempt" timestamp BEFORE navigating to the verify screen
+                localStorage.setItem(
+                    "verification_backoff",
+                    JSON.stringify({
+                        lastSentAt: Date.now(),
+                        attemptCount: 1,
+                    }),
                 );
+                navigate(ROUTES.VERIFY_EMAIL);
             } else if (error.response?.status == 409) {
                 // User is already logged in => navigate to dashboard
                 navigate(ROUTES.DASHBOARD, { replace: true });
