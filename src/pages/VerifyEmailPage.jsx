@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { Button, Flex, Form, Typography, Result, Statistic } from "antd";
+import { Flex, Form, Typography, Statistic } from "antd";
 import { toast } from "react-toastify";
 
 import authService from "../services/authService";
@@ -26,7 +26,6 @@ const VerifyEmailPage = () => {
             await authService.verifyEmail({ key: processedKey });
         } catch (error) {
             if (error.response?.status === 401) {
-                localStorage.removeItem("verification_backoff");
                 return;
             }
             throw error;
@@ -35,6 +34,11 @@ const VerifyEmailPage = () => {
 
     const verifyEmailMutation = useMutation({
         mutationFn: verifyEmailMutationFn,
+        onSuccess: () => {
+            localStorage.removeItem("verification_backoff");
+            toast.success("Your email has been successfully verified.");
+            navigate(ROUTES.DASHBOARD);
+        },
         onError: (error) => {
             if (error.response?.status == 400) {
                 const responseData = error.response.data;
@@ -77,46 +81,6 @@ const VerifyEmailPage = () => {
         setFormAlertErrors([]);
         verifyEmailMutation.mutate(value);
     };
-
-    useEffect(() => {
-        if (!verifyEmailMutation.isSuccess) return;
-
-        const timer = setTimeout(
-            () => navigate(ROUTES.LOGIN, { replace: true }),
-            5000,
-        );
-        return () => clearTimeout(timer);
-    }, [verifyEmailMutation.isSuccess]);
-
-    if (verifyEmailMutation.isSuccess) {
-        return (
-            <Result
-                status="success"
-                title="Successfully verify email"
-                subTitle={
-                    <>
-                        <Text>You will redirect to login page in</Text>{" "}
-                        <Timer
-                            type="countdown"
-                            value={Date.now() + 5 * 1000}
-                            style={{ display: "inline-block" }}
-                            valueStyle={{ fontSize: "14px" }}
-                        />
-                    </>
-                }
-                extra={[
-                    <Button
-                        type="primary"
-                        onClick={() =>
-                            navigate(ROUTES.LOGIN, { replace: true })
-                        }
-                    >
-                        Go back to Login
-                    </Button>,
-                ]}
-            />
-        );
-    }
 
     return (
         <>
