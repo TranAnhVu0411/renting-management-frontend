@@ -29,6 +29,14 @@ const SignupPage = () => {
     const signupMutation = useMutation({
         mutationFn: signupMutationFn,
         onSuccess: () => {
+            // Set the "First Attempt" timestamp BEFORE navigating to the verify screen
+            localStorage.setItem(
+                "verification_backoff",
+                JSON.stringify({
+                    lastSentAt: Date.now(),
+                    attemptCount: 1,
+                }),
+            );
             navigate(ROUTES.VERIFY_EMAIL);
         },
         onError: (error) => {

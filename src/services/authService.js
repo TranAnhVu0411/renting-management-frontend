@@ -37,12 +37,20 @@ const verifyEmail = (body) => {
     })
 }
 
+const resendVerificationEmail = (body) => {
+    return request.post(`${API_URL}/email/verify/resend`, body, {
+        headers: { "X-CSRFTOKEN": getCSRFToken() || "" },
+        withCredentials: true,
+    })
+}
+
 const authService = {
     getAuthSession,
     login,
     logout,
     signup,
     verifyEmail,
+    resendVerificationEmail,
 };
 
 export default authService;

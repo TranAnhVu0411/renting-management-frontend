@@ -6,6 +6,7 @@ import { Button, Flex, Form, Typography, Result, Statistic } from "antd";
 import authService from "../services/authService";
 import VerifyEmailForm from "../components/forms/VerifyEmailForm";
 import { ROUTES } from "../constant";
+import { useResendTimer } from "../hooks/useResendTimer";
 
 const { Timer } = Statistic;
 const { Title, Text, Link } = Typography;
@@ -14,6 +15,8 @@ const VerifyEmailPage = () => {
     const [formAlertErrors, setFormAlertErrors] = useState([]);
     const [form] = Form.useForm();
     const navigate = useNavigate();
+    const { targetTime, triggerResend, isTimerActive, setTargetTime } =
+        useResendTimer();
 
     const verifyEmailMutationFn = async (body) => {
         try {
@@ -22,6 +25,7 @@ const VerifyEmailPage = () => {
             await authService.verifyEmail({ key: processedKey });
         } catch (error) {
             if (error.response?.status === 401) {
+                localStorage.removeItem("verification_backoff");
                 return;
             }
             throw error;
@@ -124,6 +128,29 @@ const VerifyEmailPage = () => {
                 disabled={verifyEmailMutation.isPending}
             />
             <Flex gap="5px" vertical align="center">
+                <Text>
+                    Didn't get the code? Check your spam folder or{" "}
+                    <Link onClick={triggerResend} disabled={isTimerActive}>
+                        {isTimerActive ? (
+                            <Text>
+                                Resend in{" "}
+                                <Timer
+                                    type="countdown"
+                                    value={targetTime}
+                                    onFinish={() => setTargetTime(0)}
+                                    format="mm:ss"
+                                    valueStyle={{
+                                        fontSize: "14px",
+                                        color: "inherit",
+                                        lineHeight: "normal",
+                                    }}
+                                />
+                            </Text>
+                        ) : (
+                            "Resend code"
+                        )}
+                    </Link>
+                </Text>
                 <Link href={ROUTES.LOGIN}>Go back to login</Link>
             </Flex>
         </>
