@@ -13,14 +13,14 @@ export const useResendTimer = (storageKey = "verification_backoff") => {
         const saved = localStorage.getItem(storageKey);
         if (saved) {
             const { lastSentAt, attemptCount } = JSON.parse(saved);
-            const waitMs =
-                BACKOFF_SECONDS[
-                    Math.min(attemptCount - 1, BACKOFF_SECONDS.length - 1)
-                ] * 1000;
-            const expiry = lastSentAt + waitMs;
-            setAttempts(attemptCount);
-            setTargetTime(expiry);
-        }
+                const waitMs =
+                    BACKOFF_SECONDS[
+                        Math.min(attemptCount - 1, BACKOFF_SECONDS.length - 1)
+                    ] * 1000;
+                const expiry = lastSentAt + waitMs;
+                setAttempts(attemptCount);
+                setTargetTime(expiry);
+            }
     }, [storageKey]);
 
     const triggerResend = async () => {
@@ -53,12 +53,12 @@ export const useResendTimer = (storageKey = "verification_backoff") => {
         } catch (error) {
             if (error.response?.status === 409) {
                 toast.error(
-                    "No email verification pending. Please sign up again or contact support if you think this is a mistake.",
+                    "Your verification session has expired. Please log in again to continue verifying your email.",
                 );
             } else if (error.response?.status === 429) {
                 handleNewAttempt();
                 toast.error(
-                    "Too many resend attempts. Please wait before trying again.",
+                    "You've requested too many verification emails. Please wait a moment before trying again.",
                 );
             } else {
                 toast.error(

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { Button, Flex, Form, Typography, Result, Statistic } from "antd";
+import { toast } from "react-toastify";
 
 import authService from "../services/authService";
 import VerifyEmailForm from "../components/forms/VerifyEmailForm";
@@ -61,8 +62,9 @@ const VerifyEmailPage = () => {
                 );
                 setFormAlertErrors(alertErrors);
             } else if (error.response?.status == 409) {
-                // User is already logged in => navigate to dashboard
-                // navigate(ROUTES.DASHBOARD, { replace: true });
+                toast.error(
+                    "Your verification session has expired. Please log in again to continue verifying your email.",
+                );
             } else {
                 toast.error(
                     "Something went wrong. Please try again in a few moments.",
