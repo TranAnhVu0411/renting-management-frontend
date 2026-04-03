@@ -86,7 +86,7 @@ const LoginPage = () => {
                 onSubmit={onSubmitLogin}
                 disabled={loginMutation.isPending}
             />
-            <Flex gap="5px" vertical align="center">
+            <Flex gap="5px" vertical style={{ width: "100%" }}>
                 <Link href={ROUTES.FORGOT_PASSWORD}>
                     Forgot Username / Password ?
                 </Link>

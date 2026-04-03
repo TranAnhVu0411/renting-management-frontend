@@ -91,7 +91,7 @@ const SignupPage = () => {
                 onSubmit={onSubmitSignup}
                 disabled={signupMutation.isPending}
             />
-            <Flex gap="5px" vertical align="center">
+            <Flex gap="5px" vertical style={{ width: "100%" }}>
                 <Text>
                     Already have account.{" "}
                     <Link href={ROUTES.LOGIN}>Go back to login</Link>

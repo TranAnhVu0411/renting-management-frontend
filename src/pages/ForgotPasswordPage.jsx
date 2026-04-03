@@ -89,7 +89,7 @@ const ForgotPasswordPage = () => {
                 onSubmit={onSubmitPasswordResetRequest}
                 disabled={passwordResetRequestMutation.isPending}
             />
-            <Flex gap="5px" vertical align="center">
+            <Flex gap="5px" vertical style={{ width: "100%" }}>
                 <Text>
                     Remember your password?{" "}
                     <Link href={ROUTES.LOGIN}>Login here</Link>
