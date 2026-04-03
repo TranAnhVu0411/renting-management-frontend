@@ -16,8 +16,23 @@ const VerifyEmailPage = () => {
     const [formAlertErrors, setFormAlertErrors] = useState([]);
     const [form] = Form.useForm();
     const navigate = useNavigate();
+    const email = localStorage.getItem("verification_backoff")
+        ? JSON.parse(localStorage.getItem("verification_backoff"))["email"]
+        : "";
+
     const { targetTime, triggerResend, isTimerActive, setTargetTime } =
-        useResendTimer();
+        useResendTimer({
+            resendFn: () => authService.resendVerificationEmail(),
+            email,
+            onError: (error) => {
+                if (error.response?.status === 401) {
+                    toast.error(
+                        "Session locked. Please log in again to get a new code.",
+                    );
+                    return true;
+                }
+            },
+        });
 
     const verifyEmailMutationFn = async (body) => {
         try {
@@ -37,7 +52,7 @@ const VerifyEmailPage = () => {
         onSuccess: () => {
             localStorage.removeItem("verification_backoff");
             toast.success("Your email has been successfully verified.");
-            navigate(ROUTES.DASHBOARD);
+            navigate(ROUTES.DASHBOARD, { replace: true });
         },
         onError: (error) => {
             if (error.response?.status == 400) {
@@ -67,7 +82,7 @@ const VerifyEmailPage = () => {
                 setFormAlertErrors(alertErrors);
             } else if (error.response?.status == 409) {
                 toast.error(
-                    "Your verification session has expired. Please log in again to continue verifying your email.",
+                    "Session locked. Please log in again to get a new code.",
                 );
             } else {
                 toast.error(
@@ -87,13 +102,16 @@ const VerifyEmailPage = () => {
             <Title level={3} style={{ margin: "0px" }}>
                 Verify email
             </Title>
+            <Text type="secondary">
+                We sent a code to your email ({email}). Please check your inbox.
+            </Text>
             <VerifyEmailForm
                 form={form}
                 alertErrors={formAlertErrors}
                 onSubmit={onSubmitVerifyEmail}
                 disabled={verifyEmailMutation.isPending}
             />
-            <Flex gap="5px" vertical align="center">
+            <Flex gap="5px" vertical style={{ width: "100%" }}>
                 <Text>
                     Didn't get the code? Check your spam folder or{" "}
                     <Link onClick={triggerResend} disabled={isTimerActive}>
@@ -117,7 +135,9 @@ const VerifyEmailPage = () => {
                         )}
                     </Link>
                 </Text>
-                <Link href={ROUTES.LOGIN}>Go back to login</Link>
+                <Link onClick={() => navigate(ROUTES.LOGIN, { replace: true })}>
+                    Go back to login
+                </Link>
             </Flex>
         </>
     );

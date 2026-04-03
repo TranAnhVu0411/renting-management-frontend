@@ -33,6 +33,7 @@ const SignupPage = () => {
             localStorage.setItem(
                 "verification_backoff",
                 JSON.stringify({
+                    email: form.getFieldValue("email"),
                     lastSentAt: Date.now(),
                     attemptCount: 1,
                 }),

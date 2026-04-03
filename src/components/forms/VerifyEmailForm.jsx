@@ -1,8 +1,6 @@
-import { Flex, Form, Input, Typography } from "antd";
+import { Flex, Form, Input } from "antd";
 
 import BaseForm from "./BaseForm";
-
-const { Text } = Typography;
 
 const VerifyEmailForm = ({ form, alertErrors, onSubmit, disabled }) => {
     return (
@@ -19,9 +17,6 @@ const VerifyEmailForm = ({ form, alertErrors, onSubmit, disabled }) => {
                 align="center"
                 gap={10}
             >
-                <Text type="secondary">
-                    We sent a code to your email. Please check your inbox.
-                </Text>
                 <Form.Item
                     name="key"
                     rules={[
