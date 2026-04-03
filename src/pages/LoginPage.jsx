@@ -8,7 +8,7 @@ import { ROUTES } from "../constant";
 import authService from "../services/authService";
 import LoginForm from "../components/forms/LoginForm";
 
-const { Text, Title, Link, Paragraph } = Typography;
+const { Text, Title, Link } = Typography;
 
 const LoginPage = () => {
     const navigate = useNavigate();
@@ -87,7 +87,9 @@ const LoginPage = () => {
                 disabled={loginMutation.isPending}
             />
             <Flex gap="5px" vertical align="center">
-                <Link>Forgot Username / Password ?</Link>
+                <Link href={ROUTES.FORGOT_PASSWORD}>
+                    Forgot Username / Password ?
+                </Link>
                 <Text>
                     Don't have account.{" "}
                     <Link href={ROUTES.SIGNUP}>Sign up here</Link>

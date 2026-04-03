@@ -28,5 +28,7 @@ export const ROUTES = {
     LOGIN: "/auth/login",
     SIGNUP: "/auth/signup",
     VERIFY_EMAIL: "/auth/verify-email",
+    FORGOT_PASSWORD: "/auth/forgot-password",
+    AUTH_RESET_PASSWORD: "/auth/password/reset",
     DASHBOARD: "/dashboard",
 };

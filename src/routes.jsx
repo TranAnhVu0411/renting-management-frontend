@@ -10,6 +10,10 @@ import MainLayout from "./layouts/MainLayout";
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const SignupPage = lazy(() => import("./pages/SignupPage"));
 const VerifyEmailPage = lazy(() => import("./pages/VerifyEmailPage"));
+const ForgotPasswordPage = lazy(() => import("./pages/ForgotPasswordPage"));
+const AuthResetPasswordPage = lazy(
+    () => import("./pages/AuthResetPasswordPage"),
+);
 const TestPage = lazy(() => import("./pages/TestPage"));
 const PrivateTestPage = lazy(() => import("./pages/PrivateTestPage"));
 
@@ -29,6 +33,14 @@ export const routes = [
                             {
                                 path: "verify-email",
                                 element: <VerifyEmailPage />,
+                            },
+                            {
+                                path: "forgot-password",
+                                element: <ForgotPasswordPage />,
+                            },
+                            {
+                                path: "password/reset",
+                                element: <AuthResetPasswordPage />,
                             },
                         ],
                     },

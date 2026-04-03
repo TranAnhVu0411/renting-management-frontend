@@ -1,10 +1,14 @@
 import { useState, useEffect } from "react";
 import { toast } from "react-toastify";
-import authService from "../services/authService";
 
 const BACKOFF_SECONDS = [60, 120, 300];
 
-export const useResendTimer = (storageKey = "verification_backoff") => {
+export const useResendTimer = ({
+    resendFn,
+    email,
+    onError,
+    storageKey = "verification_backoff",
+}) => {
     const [targetTime, setTargetTime] = useState(0);
     const [attempts, setAttempts] = useState(0);
     const isTimerActive = targetTime > Date.now();
@@ -13,17 +17,17 @@ export const useResendTimer = (storageKey = "verification_backoff") => {
         const saved = localStorage.getItem(storageKey);
         if (saved) {
             const { lastSentAt, attemptCount } = JSON.parse(saved);
-                const waitMs =
-                    BACKOFF_SECONDS[
-                        Math.min(attemptCount - 1, BACKOFF_SECONDS.length - 1)
-                    ] * 1000;
-                const expiry = lastSentAt + waitMs;
-                setAttempts(attemptCount);
-                setTargetTime(expiry);
-            }
+            const waitMs =
+                BACKOFF_SECONDS[
+                    Math.min(attemptCount - 1, BACKOFF_SECONDS.length - 1)
+                ] * 1000;
+            const expiry = lastSentAt + waitMs;
+            setAttempts(attemptCount);
+            setTargetTime(expiry);
+        }
     }, [storageKey]);
 
-    const triggerResend = async () => {
+    const triggerResend = async (...args) => {
         const handleNewAttempt = () => {
             const newAttemptCount = attempts + 1;
             const waitMs =
@@ -38,6 +42,7 @@ export const useResendTimer = (storageKey = "verification_backoff") => {
             localStorage.setItem(
                 storageKey,
                 JSON.stringify({
+                    email,
                     lastSentAt: Date.now(),
                     attemptCount: newAttemptCount,
                 }),
@@ -45,24 +50,23 @@ export const useResendTimer = (storageKey = "verification_backoff") => {
         };
 
         try {
-            await authService.resendVerificationEmail();
+            await resendFn(...args);
             handleNewAttempt();
             toast.success(
-                "Verification email resent! Please check your inbox.",
+                "Email resent! Please check your inbox.",
             );
         } catch (error) {
-            if (error.response?.status === 409) {
-                toast.error(
-                    "Your verification session has expired. Please log in again to continue verifying your email.",
-                );
-            } else if (error.response?.status === 429) {
+            const wasHandled = onError?.(error, handleNewAttempt);
+            if (wasHandled) return;
+            // Default error handler
+            if (error.response?.status === 429) {
                 handleNewAttempt();
                 toast.error(
-                    "You've requested too many verification emails. Please wait a moment before trying again.",
+                    "You've requested too many emails. Please wait a moment before trying again.",
                 );
             } else {
                 toast.error(
-                    "Failed to resend verification email. Please try again later.",
+                    "Failed to resend email. Please try again later.",
                 );
             }
         }

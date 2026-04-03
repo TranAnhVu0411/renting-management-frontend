@@ -44,6 +44,20 @@ const resendVerificationEmail = (body) => {
     })
 }
 
+const requestPasswordReset = (body) => {
+    return request.post(`${API_URL}/password/request`, body, {
+        headers: { "X-CSRFTOKEN": getCSRFToken() || "" },
+        withCredentials: true,
+    })
+}
+
+const passwordReset = (body) => {
+    return request.post(`${API_URL}/password/reset`, body, {
+        headers: { "X-CSRFTOKEN": getCSRFToken() || "" },
+        withCredentials: true,
+    })
+}
+
 const authService = {
     getAuthSession,
     login,
@@ -51,6 +65,8 @@ const authService = {
     signup,
     verifyEmail,
     resendVerificationEmail,
+    requestPasswordReset,
+    passwordReset,
 };
 
 export default authService;
