@@ -58,7 +58,12 @@ const LoginPage = () => {
                         attemptCount: 1,
                     }),
                 );
-                navigate(ROUTES.VERIFY_EMAIL);
+                navigate(ROUTES.VERIFY_EMAIL, {
+                    state: {
+                        email: form.getFieldValue("email"),
+                        fromAuth: true,
+                    },
+                });
             } else if (error.response?.status == 409) {
                 // User is already logged in => navigate to dashboard
                 navigate(ROUTES.DASHBOARD, { replace: true });

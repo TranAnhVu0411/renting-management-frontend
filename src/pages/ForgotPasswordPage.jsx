@@ -33,12 +33,16 @@ const ForgotPasswordPage = () => {
             localStorage.setItem(
                 "verification_backoff",
                 JSON.stringify({
-                    email: form.getFieldValue("email"),
                     lastSentAt: Date.now(),
                     attemptCount: 1,
                 }),
             );
-            navigate(ROUTES.AUTH_RESET_PASSWORD);
+            navigate(ROUTES.AUTH_RESET_PASSWORD, {
+                state: {
+                    email: form.getFieldValue("email"),
+                    fromAuth: true,
+                },
+            });
         },
         onError: (error) => {
             if (error.response?.status == 400) {

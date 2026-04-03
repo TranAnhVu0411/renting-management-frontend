@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { Flex, Form, Typography, Statistic } from "antd";
 import { toast } from "react-toastify";
@@ -13,12 +13,12 @@ const { Timer } = Statistic;
 const { Title, Text, Link } = Typography;
 
 const AuthResetPasswordPage = () => {
+    const location = useLocation();
     const navigate = useNavigate();
-    const email = localStorage.getItem("verification_backoff")
-        ? JSON.parse(localStorage.getItem("verification_backoff"))["email"]
-        : "";
     const [formAlertErrors, setFormAlertErrors] = useState([]);
     const [form] = Form.useForm();
+
+    const email = location.state?.email || "";
 
     const passwordResetRequestFn = async (body) => {
         try {
@@ -35,7 +35,6 @@ const AuthResetPasswordPage = () => {
     const { targetTime, triggerResend, isTimerActive, setTargetTime } =
         useResendTimer({
             resendFn: async (body) => await passwordResetRequestFn(body),
-            email,
         });
 
     const passwordResetMutationFn = async (body) => {

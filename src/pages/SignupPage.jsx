@@ -33,12 +33,16 @@ const SignupPage = () => {
             localStorage.setItem(
                 "verification_backoff",
                 JSON.stringify({
-                    email: form.getFieldValue("email"),
                     lastSentAt: Date.now(),
                     attemptCount: 1,
                 }),
             );
-            navigate(ROUTES.VERIFY_EMAIL);
+            navigate(ROUTES.VERIFY_EMAIL, {
+                state: {
+                    email: form.getFieldValue("email"),
+                    fromAuth: true,
+                },
+            });
         },
         onError: (error) => {
             if (error.response?.status == 400) {

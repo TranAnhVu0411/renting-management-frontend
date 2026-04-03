@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { Flex, Form, Typography, Statistic } from "antd";
 import { toast } from "react-toastify";
@@ -13,17 +13,16 @@ const { Timer } = Statistic;
 const { Title, Text, Link } = Typography;
 
 const VerifyEmailPage = () => {
+    const location = useLocation();
+    const navigate = useNavigate();
     const [formAlertErrors, setFormAlertErrors] = useState([]);
     const [form] = Form.useForm();
-    const navigate = useNavigate();
-    const email = localStorage.getItem("verification_backoff")
-        ? JSON.parse(localStorage.getItem("verification_backoff"))["email"]
-        : "";
+
+    const email = location.state?.email || "";
 
     const { targetTime, triggerResend, isTimerActive, setTargetTime } =
         useResendTimer({
             resendFn: () => authService.resendVerificationEmail(),
-            email,
             onError: (error) => {
                 if (error.response?.status === 401) {
                     toast.error(

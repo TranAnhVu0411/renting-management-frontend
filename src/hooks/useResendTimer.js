@@ -5,7 +5,6 @@ const BACKOFF_SECONDS = [60, 120, 300];
 
 export const useResendTimer = ({
     resendFn,
-    email,
     onError,
     storageKey = "verification_backoff",
 }) => {
@@ -42,7 +41,6 @@ export const useResendTimer = ({
             localStorage.setItem(
                 storageKey,
                 JSON.stringify({
-                    email,
                     lastSentAt: Date.now(),
                     attemptCount: newAttemptCount,
                 }),

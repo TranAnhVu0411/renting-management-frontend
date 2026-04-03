@@ -4,6 +4,7 @@ import AuthLayout from "./layouts/AuthLayout";
 import Initializer from "./middlewares/Initializer";
 import PublicOnlyRoute from "./middlewares/PublicOnlyRoute";
 import PrivateRoute from "./middlewares/PrivateRoute";
+import VerificationRoute from "./middlewares/VerificationRoute";
 import MainLayout from "./layouts/MainLayout";
 
 // lazy load pages for code splitting
@@ -31,16 +32,21 @@ export const routes = [
                             { path: "login", element: <LoginPage /> },
                             { path: "signup", element: <SignupPage /> },
                             {
-                                path: "verify-email",
-                                element: <VerifyEmailPage />,
-                            },
-                            {
                                 path: "forgot-password",
                                 element: <ForgotPasswordPage />,
                             },
                             {
-                                path: "password/reset",
-                                element: <AuthResetPasswordPage />,
+                                element: <VerificationRoute />,
+                                children: [
+                                    {
+                                        path: "password/reset",
+                                        element: <AuthResetPasswordPage />,
+                                    },
+                                    {
+                                        path: "verify-email",
+                                        element: <VerifyEmailPage />,
+                                    },
+                                ],
                             },
                         ],
                     },
