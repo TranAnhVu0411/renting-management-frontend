@@ -24,7 +24,8 @@ const VerifyEmailPage = () => {
         useResendTimer({
             resendFn: () => authService.resendVerificationEmail(),
             onError: (error) => {
-                if (error.response?.status === 401) {
+                if (error.response?.status === 409) {
+                    console.log("custom handler");
                     toast.error(
                         "Session locked. Please log in again to get a new code.",
                     );
