@@ -1,0 +1,67 @@
+import { Form, Input } from "antd";
+import { InfoCircleOutlined } from "@ant-design/icons";
+
+import { PASSWORD_PATTERN, PASSWORD_PATTERN_TOOLTIP } from "../../constant";
+import BaseForm from "./BaseForm";
+
+const SignupForm = ({ form, alertErrors, onSubmit, disabled }) => {
+    return (
+        <BaseForm
+            form={form}
+            alertErrors={alertErrors}
+            onSubmit={onSubmit}
+            disabled={disabled}
+        >
+            <Form.Item
+                label="Email"
+                name="email"
+                rules={[
+                    { required: true, message: "Please input your email!" },
+                ]}
+            >
+                <Input />
+            </Form.Item>
+            <Form.Item
+                label="Password"
+                name="password"
+                rules={[
+                    ...PASSWORD_PATTERN,
+                    { required: true, message: "Please input your password!" },
+                ]}
+                tooltip={{
+                    title: PASSWORD_PATTERN_TOOLTIP,
+                    icon: <InfoCircleOutlined />,
+                }}
+            >
+                <Input.Password />
+            </Form.Item>
+            <Form.Item
+                label="Confirm Password"
+                name="confirm"
+                dependencies={["password"]}
+                rules={[
+                    {
+                        required: true,
+                        message: "Please confirm your password!",
+                    },
+                    ({ getFieldValue }) => ({
+                        validator(_, value) {
+                            if (!value || getFieldValue("password") === value) {
+                                return Promise.resolve();
+                            }
+                            return Promise.reject(
+                                new Error(
+                                    "The new password that you entered do not match!",
+                                ),
+                            );
+                        },
+                    }),
+                ]}
+            >
+                <Input.Password />
+            </Form.Item>
+        </BaseForm>
+    );
+};
+
+export default SignupForm;
